@@ -4,16 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101820" />
-    <title>Redemtion Engine Baseline</title>
+    <title>Redemption - Third-Person Movement</title>
   </head>
   <body>
-    <canvas id="application-canvas" aria-label="Rotating PlayCanvas cube"></canvas>
+    <canvas id="application-canvas" aria-label="Third-person arena. Use WASD or arrow keys to move, Shift to sprint, drag to orbit, and use the mouse wheel to zoom."></canvas>
     <main id="hud" aria-live="polite">
-      <h1>Engine baseline</h1>
+      <h1>Third-person movement</h1>
       <p>Backend: <strong id="backend">Starting…</strong></p>
       <p>FPS: <strong id="fps">--</strong></p>
       <p>Engine: <strong id="engine-version">--</strong></p>
       <p>Revision: <strong id="engine-revision">--</strong></p>
+      <p id="controls">WASD / arrows: move · Shift: sprint · drag: orbit · wheel: zoom</p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

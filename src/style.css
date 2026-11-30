@@ -27,7 +27,8 @@ body,
   position: fixed;
   top: 1rem;
   left: 1rem;
-  min-width: 15rem;
+  min-width: min(17rem, 45vw, calc(100vw - 2rem));
+  max-width: min(18rem, 45vw, calc(100vw - 2rem));
   padding: 0.85rem 1rem;
   border: 1px solid rgb(255 255 255 / 14%);
   border-radius: 0.5rem;
@@ -44,4 +45,10 @@ body,
 #hud p {
   margin: 0.25rem 0;
   font-size: 0.875rem;
+}
+
+#controls {
+  margin-top: 0.65rem;
+  color: #b7c8d0;
+  line-height: 1.45;
 }

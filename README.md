@@ -1,6 +1,6 @@
 # Redemption Game
 
-A minimal browser game built with PlayCanvas and Vite. The scene currently contains a lit ground plane, a rotating cube, and a HUD showing the graphics backend, frame rate, and engine version/revision.
+A small third-person movement demo built with PlayCanvas and Vite. Move a capsule player around a gridded arena, orbit the follow camera, and sprint while keeping an eye on the renderer and engine status HUD.
 
 ## Requirements
 
@@ -18,18 +18,28 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. The default renderer requests WebGPU. To use WebGL 2 explicitly, add `?renderer=webgl2` to the URL, for example:
+Open the local URL printed by Vite. The default renderer tries WebGPU first and automatically falls back to WebGL 2 if WebGPU is unavailable or initialization fails. To force WebGL 2, add `?renderer=webgl2` to the URL, for example:
 
 ```text
 http://localhost:5173/?renderer=webgl2
 ```
 
-This is a manual renderer selection; the app does not automatically retry with WebGL 2 if WebGPU initialization fails.
+The HUD shows the active renderer. If renderer initialization fails, an error is shown there and the original error is logged to the browser console.
+
+## Controls
+
+- **WASD** or **arrow keys** to move relative to the camera
+- **Shift** to sprint
+- **Primary-button drag** on the canvas to orbit the camera
+- **Mouse wheel** over the canvas to zoom
+
+The player stays inside the arena. Pitch and camera distance are clamped to keep the view usable.
 
 ## Checks
 
 ```sh
 npm run typecheck
+npm test
 npm run build
 ```
 
