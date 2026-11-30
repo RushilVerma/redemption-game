@@ -3,19 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101820" />
-    <title>Redemption - Third-Person Movement</title>
+    <meta name="theme-color" content="#17202a" />
+    <title>Bugs &amp; Brews — Rushil Verma</title>
   </head>
   <body>
-    <canvas id="application-canvas" aria-label="Third-person arena. Use WASD or arrow keys to move, Shift to sprint, drag to orbit, and use the mouse wheel to zoom."></canvas>
-    <main id="hud" aria-live="polite">
-      <h1>Third-person movement</h1>
+    <canvas id="application-canvas" aria-label="Bugs & Brews office. Use WASD or arrow keys to move, Shift to sprint, drag to orbit, and use the mouse wheel to zoom."></canvas>
+    <section id="resume-layer" aria-label="Rushil Verma resume">
+      <div class="resume-shell">
+        <article id="resume-content" class="resume-content"></article>
+        <footer class="resume-footer">
+          <p id="explore-office">Press Space to explore BUGS &amp; BREWS</p>
+        </footer>
+      </div>
+    </section>
+    <main id="hud" aria-live="polite" hidden>
+      <h1>Bugs &amp; Brews</h1>
       <p>Backend: <strong id="backend">Starting…</strong></p>
       <p>FPS: <strong id="fps">--</strong></p>
       <p>Engine: <strong id="engine-version">--</strong></p>
       <p>Revision: <strong id="engine-revision">--</strong></p>
       <p id="controls">WASD / arrows: move · Shift: sprint · drag: orbit · wheel: zoom</p>
     </main>
+    <button id="open-resume" type="button" hidden>View resume</button>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

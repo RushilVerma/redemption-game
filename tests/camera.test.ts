@@ -61,10 +61,10 @@ test('distance and follow smoothing agree at 30 and 144 updates per second', () 
   assert.ok(Math.abs(simulateFocus(30) - simulateFocus(144)) < 1e-10);
 });
 
-test('drag input changes orbit angles by a quarter degree per pixel', () => {
+test('dragging right turns the view right and vertical drag raises the camera', () => {
   const initial = createCameraState({ x: 0, z: 0 });
   const moved = applyCameraInput(initial, { dragX: 4, dragY: 4, wheelPixels: 0 });
 
-  assert.ok(Math.abs(moved.yaw - Math.PI / 180) < 1e-12);
+  assert.ok(Math.abs(moved.yaw + Math.PI / 180) < 1e-12);
   assert.ok(Math.abs(moved.pitch - initial.pitch - Math.PI / 180) < 1e-12);
 });

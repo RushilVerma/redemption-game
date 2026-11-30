@@ -24,6 +24,7 @@ export class InputController {
   private dragX = 0;
   private dragY = 0;
   private wheelPixels = 0;
+  private gameplayEnabled = true;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -43,6 +44,10 @@ export class InputController {
   }
 
   getMovementInput(): MovementInput {
+    if (!this.gameplayEnabled) {
+      return { forward: false, backward: false, left: false, right: false, sprint: false };
+    }
+
     return {
       forward: this.heldKeys.has('KeyW') || this.heldKeys.has('ArrowUp'),
       backward: this.heldKeys.has('KeyS') || this.heldKeys.has('ArrowDown'),
@@ -64,6 +69,11 @@ export class InputController {
     return input;
   }
 
+  setGameplayEnabled(enabled: boolean): void {
+    this.gameplayEnabled = enabled;
+    this.clearHeldInput();
+  }
+
   destroy(): void {
     window.removeEventListener('keydown', this.handleKeyDown);
     window.removeEventListener('keyup', this.handleKeyUp);
@@ -80,7 +90,7 @@ export class InputController {
   }
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
-    if (!BOUND_KEYS.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) {
+    if (!this.gameplayEnabled || !BOUND_KEYS.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) {
       return;
     }
 
@@ -89,7 +99,7 @@ export class InputController {
   };
 
   private readonly handleKeyUp = (event: KeyboardEvent): void => {
-    if (!BOUND_KEYS.has(event.code)) {
+    if (!this.gameplayEnabled || !BOUND_KEYS.has(event.code)) {
       return;
     }
 
@@ -104,7 +114,7 @@ export class InputController {
   };
 
   private readonly handlePointerDown = (event: PointerEvent): void => {
-    if (event.button !== 0 || !event.isPrimary || this.activePointerId !== null) {
+    if (!this.gameplayEnabled || event.button !== 0 || !event.isPrimary || this.activePointerId !== null) {
       return;
     }
 
@@ -115,7 +125,7 @@ export class InputController {
   };
 
   private readonly handlePointerMove = (event: PointerEvent): void => {
-    if (event.pointerId !== this.activePointerId) {
+    if (!this.gameplayEnabled || event.pointerId !== this.activePointerId) {
       return;
     }
 
@@ -132,6 +142,10 @@ export class InputController {
   };
 
   private readonly handleWheel = (event: WheelEvent): void => {
+    if (!this.gameplayEnabled) {
+      return;
+    }
+
     const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
     this.wheelPixels += event.deltaY * scale;
     event.preventDefault();

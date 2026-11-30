@@ -41,6 +41,8 @@ function addBox(
 export interface GameScene {
   camera: Entity;
   player: Entity;
+  resumeCameraPosition: { x: number; y: number; z: number };
+  resumeFocus: { x: number; y: number; z: number };
 }
 
 export function createScene(app: AppBase): GameScene {
@@ -53,6 +55,10 @@ export function createScene(app: AppBase): GameScene {
   const pillarMaterial = createMaterial(new Color(0.29, 0.35, 0.38));
   const playerMaterial = createMaterial(new Color(0.12, 0.58, 0.9), 0.5);
   const visorMaterial = createMaterial(new Color(0.08, 0.12, 0.15), 0.7);
+  const deskMaterial = createMaterial(new Color(0.31, 0.18, 0.1), 0.2);
+  const paperMaterial = createMaterial(new Color(0.9, 0.88, 0.79), 0.15);
+  const monitorMaterial = createMaterial(new Color(0.04, 0.055, 0.06), 0.55);
+  const screenMaterial = createMaterial(new Color(0.12, 0.55, 0.72), 0.65);
 
   const outerGround = addPrimitive(app.root, 'Outer Ground', 'plane', outerGroundMaterial);
   outerGround.setLocalPosition(0, -0.035, 0);
@@ -88,6 +94,14 @@ export function createScene(app: AppBase): GameScene {
   addBox(app.root, 'Pillar North', pillarMaterial, [0, 1.5, -18], [1.2, 3, 1.2]);
   addBox(app.root, 'Pillar South', pillarMaterial, [0, 1.5, 18], [1.2, 3, 1.2]);
 
+  addBox(app.root, 'Portfolio Desk', deskMaterial, [0, 1.05, -4], [3.6, 0.18, 1.8]);
+  addBox(app.root, 'Desk Leg Left', deskMaterial, [-1.45, 0.5, -4], [0.18, 1, 0.18]);
+  addBox(app.root, 'Desk Leg Right', deskMaterial, [1.45, 0.5, -4], [0.18, 1, 0.18]);
+  addBox(app.root, 'Resume Document', paperMaterial, [0, 1.155, -4.15], [1.3, 0.018, 0.92]);
+  addBox(app.root, 'Monitor', monitorMaterial, [0, 1.75, -4.65], [1.55, 0.92, 0.1]);
+  addBox(app.root, 'Monitor Screen', screenMaterial, [0, 1.75, -4.585], [1.35, 0.72, 0.02]);
+  addBox(app.root, 'Keyboard', monitorMaterial, [0, 1.18, -3.55], [1.15, 0.07, 0.36]);
+
   const light = new Entity('Directional Light');
   light.addComponent('light', {
     type: 'directional',
@@ -111,5 +125,10 @@ export function createScene(app: AppBase): GameScene {
   });
   app.root.addChild(camera);
 
-  return { camera, player };
+  return {
+    camera,
+    player,
+    resumeCameraPosition: { x: 0, y: 2.45, z: -1.55 },
+    resumeFocus: { x: 0, y: 1.15, z: -4.15 }
+  };
 }

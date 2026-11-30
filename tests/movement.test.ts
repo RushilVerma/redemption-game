@@ -24,6 +24,22 @@ test('diagonal movement is normalized to walking speed', () => {
   assert.ok(Math.abs(Math.hypot(step.position.x, step.position.z) - 4) < 1e-12);
 });
 
+test('movement covers the same distance at 30 and 144 updates per second', () => {
+  const input = { ...noInput, forward: true };
+  const simulateOneSecond = (updatesPerSecond: number): number => {
+    let position = { x: 0, z: 0 };
+
+    for (let i = 0; i < updatesPerSecond; i += 1) {
+      position = stepMovement(position, input, 0, 1 / updatesPerSecond).position;
+    }
+
+    return Math.hypot(position.x, position.z);
+  };
+
+  assert.ok(Math.abs(simulateOneSecond(30) - simulateOneSecond(144)) < 1e-10);
+  assert.ok(Math.abs(simulateOneSecond(30) - 4) < 1e-10);
+});
+
 test('movement direction follows the camera yaw convention', () => {
   const forward = { ...noInput, forward: true };
   const towardNegativeZ = calculateMovementDirection(forward, 0);

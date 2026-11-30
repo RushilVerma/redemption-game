@@ -60,7 +60,7 @@ export function createCameraState(playerPosition: Position2): CameraState {
 export function applyCameraInput(state: CameraState, input: CameraInput): CameraState {
   return {
     ...state,
-    yaw: wrapAngle(state.yaw + input.dragX * CAMERA_DRAG_RADIANS_PER_PIXEL),
+    yaw: wrapAngle(state.yaw - input.dragX * CAMERA_DRAG_RADIANS_PER_PIXEL),
     pitch: clamp(
       state.pitch + input.dragY * CAMERA_DRAG_RADIANS_PER_PIXEL,
       CAMERA_MIN_PITCH,

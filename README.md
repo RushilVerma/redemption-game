@@ -1,6 +1,8 @@
-# Redemption Game
+# Bugs & Brews
 
-A small third-person movement demo built with PlayCanvas and Vite. Move a capsule player around a gridded arena, orbit the follow camera, and sprint while keeping an eye on the renderer and engine status HUD.
+A browser portfolio and third-person office-game foundation built with PlayCanvas and Vite. Read Rushil Verma's resume, then press Space to reveal the first desk scene and explore with the existing movement controls.
+
+[Play online](https://redemption-game.pages.dev/)
 
 ## Requirements
 
@@ -14,7 +16,7 @@ The PlayCanvas package is vendored in `vendor/`; installing dependencies does no
 From this directory:
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
@@ -28,12 +30,14 @@ The HUD shows the active renderer. If renderer initialization fails, an error is
 
 ## Controls
 
+- **Space** to leave the resume
 - **WASD** or **arrow keys** to move relative to the camera
 - **Shift** to sprint
 - **Primary-button drag** on the canvas to orbit the camera
 - **Mouse wheel** over the canvas to zoom
+- **View resume** to return to the portfolio from gameplay
 
-The player stays inside the arena. Pitch and camera distance are clamped to keep the view usable.
+The resume includes direct GitHub, LinkedIn and contact links.
 
 ## Checks
 
@@ -44,3 +48,14 @@ npm run build
 ```
 
 The production build is written to `dist/`.
+
+## Project documentation
+
+- [Agent instructions](./AGENTS.md)
+- [Project memory](./MEMORY.md)
+- [Project context](./docs/PROJECT_CONTEXT.md)
+- [Architecture](./docs/ARCHITECTURE.md)
+- [Roadmap](./docs/ROADMAP.md)
+- [Decisions](./docs/DECISIONS.md)
+- [Development guide](./docs/DEVELOPMENT.md)
+- [Known issues and verification queue](./docs/ISSUES.md)
