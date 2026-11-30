@@ -1,0 +1,47 @@
+:root {
+  color: #e8eef2;
+  background: #101820;
+  font-family: system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#application-canvas {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+#application-canvas {
+  display: block;
+}
+
+#hud {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  min-width: 15rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 0.5rem;
+  background: rgb(16 24 32 / 82%);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 24%);
+  pointer-events: none;
+}
+
+#hud h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+#hud p {
+  margin: 0.25rem 0;
+  font-size: 0.875rem;
+}
