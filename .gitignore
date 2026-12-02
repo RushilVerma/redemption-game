@@ -1,3 +1,5 @@
 node_modules/
 dist/
 .vite/
+# Built from public/Rushil_Verma_MLGPU.tex by `npm run resume:pdf` (and before every build).
+public/*.pdf

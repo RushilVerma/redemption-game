@@ -39,7 +39,19 @@ The HUD shows the active renderer. If renderer initialization fails, the start s
 
 You play as the black office chair from the workstations by default. To be something else, add `?avatar=mug`, `?avatar=notebook`, `?avatar=chair` or `?avatar=monitor` to the URL. An unknown value gives the chair, and nothing is random, so a reload always gives the same character. The HUD shows which one you are.
 
-The resume includes direct GitHub, LinkedIn and contact links, and a round download button at the top right saves it as a PDF.
+## Resume
+
+The resume page is drawn from [public/Rushil_Verma_MLGPU.tex](./public/Rushil_Verma_MLGPU.tex), the same LaTeX file you would compile on Overleaf. Edit that file and reload the page. It is laid out as a letter-size sheet in Latin Modern, the font of the PDF, with live email, LinkedIn and GitHub links.
+
+The round button at the top right downloads the PDF, which is compiled from the same file:
+
+```sh
+npm run resume:pdf
+```
+
+`npm run dev` and `npm run build` run this step first. It uses [Tectonic](https://tectonic-typesetting.github.io/) from npm, so no TeX installation is needed. The first run downloads several hundred TeX files one at a time and takes several minutes; later runs use the cache. If the PDF cannot be built, the dev server still starts and the button stays hidden, while a production build fails. The bundled Tectonic crashes on the `fontawesome5` icon package, so the build compiles a temporary copy of your file that loads the same icons another way; your file is not changed.
+
+The page reads a subset of LaTeX that covers this template. If you add a command it does not know, `npm test` fails and names the command and line.
 
 ## Checks
 

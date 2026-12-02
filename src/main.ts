@@ -29,10 +29,8 @@ import { resolveAvatar } from './avatars.ts';
 import { InputController } from './input.ts';
 import { INTERACTION_PROMPTS } from './office/interactables.ts';
 import { stepMovement, turnTowardMovement } from './movement.ts';
-import { resumeData } from './portfolio/portfolio-data.ts';
 import { createScene } from './scene.ts';
 import { createResumeView } from './ui/resume-view.ts';
-import type { ResumeView } from './ui/resume-view.ts';
 
 const backendLabel = document.querySelector<HTMLElement>('#backend');
 
@@ -49,6 +47,9 @@ const startGame = async (): Promise<void> => {
   if (!canvas || !backendLabel || !fpsLabel || !versionLabel || !revisionLabel || !hud || !openResumeButton) {
     throw new Error('The game canvas or status display is missing.');
   }
+
+  // The resume is the first page, so it is set up before the game and shows even if the 3D scene cannot start.
+  const resumeView = createResumeView();
 
   const forceWebGl2 = new URLSearchParams(window.location.search).get('renderer') === 'webgl2';
   const device = await createGraphicsDevice(canvas, {
@@ -84,10 +85,7 @@ const startGame = async (): Promise<void> => {
   let playerYaw = scene.spawn.playerYaw;
   let cameraState = createCameraState(playerPosition, scene.spawn.cameraYaw);
   let gameState = createGameState();
-  let resumeView: ResumeView;
   input.setGameplayEnabled(false);
-
-  resumeView = createResumeView(resumeData);
 
   const openResume = (): void => {
     gameState = returnToResume();

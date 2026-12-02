@@ -1,0 +1,198 @@
+/*
+ * The resume page, laid out like the PDF that the LaTeX source compiles to. Lengths are multiples of
+ * `--tex-pt` (one TeX point), so the sheet keeps its proportions at any width. The page settings come
+ * from the .tex preamble as variables set by `render.ts`.
+ */
+
+/*
+ * Latin Modern, the face the PDF is set in: the files Tectonic uses, so words are as wide here as there.
+ * The 12 pt and 9 pt faces are TeX's optical sizes for headings and the footer. The overrides give every
+ * face the same baseline.
+ */
+@font-face {
+  font-family: 'Resume Latin Modern';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  ascent-override: 80%;
+  descent-override: 20%;
+  line-gap-override: 0%;
+  src: url('./fonts/lmroman10-regular.otf') format('opentype');
+}
+@font-face {
+  font-family: 'Resume Latin Modern';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  ascent-override: 80%;
+  descent-override: 20%;
+  line-gap-override: 0%;
+  src: url('./fonts/lmroman10-italic.otf') format('opentype');
+}
+@font-face {
+  font-family: 'Resume Latin Modern';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  ascent-override: 80%;
+  descent-override: 20%;
+  line-gap-override: 0%;
+  src: url('./fonts/lmroman10-bold.otf') format('opentype');
+}
+@font-face {
+  font-family: 'Resume Latin Modern 12';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  ascent-override: 80%;
+  descent-override: 20%;
+  line-gap-override: 0%;
+  src: url('./fonts/lmroman12-bold.otf') format('opentype');
+}
+@font-face {
+  font-family: 'Resume Latin Modern 9';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  ascent-override: 80%;
+  descent-override: 20%;
+  line-gap-override: 0%;
+  src: url('./fonts/lmroman9-italic.otf') format('opentype');
+}
+
+.resume-page { container-type: inline-size; }
+
+.resume-sheet {
+  --tex-pt: min(calc(1in / 72.27), calc(100cqw / var(--page-width, 614.3)));
+  position: relative;
+  width: calc(var(--tex-pt) * var(--page-width, 614.3));
+  min-height: calc(var(--tex-pt) * var(--page-height, 795));
+  margin: 0 auto;
+  padding:
+    calc(var(--tex-pt) * var(--margin-top, 37))
+    calc(var(--tex-pt) * var(--margin-right, 45.5))
+    calc(var(--tex-pt) * var(--margin-bottom, 37))
+    calc(var(--tex-pt) * var(--margin-left, 45.5));
+  background: #fff;
+  box-shadow: 0 0.15rem 0.9rem rgb(0 0 0 / 22%);
+  color: #000;
+  font-family: 'Resume Latin Modern', 'Latin Modern Roman', Georgia, serif;
+  font-size: calc(var(--tex-pt) * var(--font-size, 10));
+  line-height: calc(var(--tex-pt) * var(--baseline, 12));
+  text-align: justify;
+  /* TeX may shrink a space to make a line fit and CSS cannot, so every space starts a little narrower. */
+  word-spacing: calc(var(--tex-pt) * -0.25);
+  text-rendering: geometricPrecision;
+  hyphens: auto;
+}
+
+.resume-sheet p { margin: 0; }
+.resume-sheet strong { font-weight: 700; }
+/* Inline runs add no height of their own, so bold or italic lines keep the same pitch as the rest, as in TeX. */
+.resume-sheet strong, .resume-sheet em, .resume-sheet u, .resume-sheet a, .resume-sheet sup, .resume-sheet sub { line-height: 0; }
+.resume-nowrap { white-space: nowrap; }
+.resume-space { display: inline-block; }
+.resume-link { color: var(--primary, #004f90); text-decoration: none; }
+.resume-link--black { color: inherit; }
+.resume-link:hover { text-decoration: underline; }
+.resume-link:focus-visible { outline: 3px solid #df873a; outline-offset: 2px; }
+
+/* Latin Modern has no `$\sim$`. Like TeX, set it from a math font, upright and 0.778 em wide. */
+.resume-math {
+  display: inline-block;
+  width: 0.778em;
+  font-family: 'Latin Modern Math', 'Cambria Math', 'STIX Two Math', serif;
+  font-weight: 400;
+  line-height: 0;
+  text-align: center;
+}
+
+/* FontAwesome icons sit on the baseline with one eighth of the em below it, as in the PDF. */
+.resume-icon { display: inline-block; height: 1em; vertical-align: -0.125em; fill: currentColor; }
+.resume-icon--contact { font-size: 0.8em; }
+.resume-icon--arrow { position: relative; top: -0.15ex; font-size: 0.8em; }
+
+/*
+ * TeX spaces these lines baseline to baseline. The small constants added below move CSS line boxes so their
+ * baselines and the section rules land where they do in the compiled PDF.
+ */
+.resume-header {
+  margin-bottom: calc(var(--tex-pt) * -3);
+  text-align: center;
+  word-spacing: normal;
+  hyphens: manual;
+}
+.resume-name {
+  margin: calc(var(--tex-pt) * -1.8) 0 0;
+  font-family: 'Resume Latin Modern 12', 'Resume Latin Modern', Georgia, serif;
+  font-weight: 700;
+}
+.resume-sheet .resume-contacts {
+  margin-top: calc(var(--name-gap, 0px) + var(--tex-pt) * 1.45);
+  line-height: calc(var(--tex-pt) * 18);
+}
+.resume-contact { display: inline-block; white-space: nowrap; }
+
+.resume-section-title {
+  margin:
+    calc(var(--tex-pt) * (var(--section-before, 6.26) - 0.35))
+    0
+    calc(var(--tex-pt) * (var(--section-after, 4.27) - 1.56))
+    calc(var(--tex-pt) * var(--section-left, -1));
+  padding-bottom: calc(var(--tex-pt) * 1.8);
+  border-bottom: max(1px, calc(var(--tex-pt) * 0.4)) solid currentColor;
+  font-family: 'Resume Latin Modern 12', 'Resume Latin Modern', Georgia, serif;
+  font-size: calc(var(--tex-pt) * 12);
+  font-weight: 700;
+  line-height: calc(var(--tex-pt) * 14);
+  text-align: left;
+}
+
+.resume-entry--two { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--tex-pt) * var(--right-column, 128)); }
+.resume-entry-side { text-align: right; }
+
+.resume-list { margin: 0; list-style: none; }
+.resume-list li { position: relative; }
+.resume-list li + li { margin-top: var(--item-gap, 0); }
+/* `\labelitemi` is `$\circ$`: a small open circle ending half an em before the text. */
+.resume-list li::before {
+  box-sizing: border-box;
+  content: '';
+  position: absolute;
+  top: calc(var(--tex-pt) * 3.85);
+  right: calc(100% + var(--tex-pt) * 5.55);
+  width: calc(var(--tex-pt) * 3.9);
+  height: calc(var(--tex-pt) * 3.9);
+  border: max(1px, calc(var(--tex-pt) * 0.45)) solid currentColor;
+  border-radius: 50%;
+}
+
+/* The footer sits `footskip` below the text area, inside the bottom margin: grey, small, italic. */
+.resume-page-footer {
+  position: absolute;
+  right: calc(var(--tex-pt) * var(--margin-right, 45.5));
+  bottom: calc(var(--tex-pt) * (var(--margin-bottom, 37) - var(--foot-skip, 17) - 3));
+  left: calc(var(--tex-pt) * var(--margin-left, 45.5));
+  color: #808080;
+  font-family: 'Resume Latin Modern 9', 'Resume Latin Modern', Georgia, serif;
+  font-size: calc(var(--tex-pt) * 9);
+  line-height: calc(var(--tex-pt) * 11);
+  text-align: center;
+}
+
+.resume-message { text-align: center; }
+
+/* On a phone the page would be too small to read, so the text reflows at a readable size instead. */
+@container (max-width: 40rem) {
+  .resume-sheet {
+    --tex-pt: 1.3px;
+    width: 100%;
+    min-height: 0;
+    padding: 4.75rem 1.1rem 1.5rem;
+    text-align: left;
+    word-spacing: normal;
+  }
+  .resume-entry--two { grid-template-columns: minmax(0, 1fr); }
+  .resume-entry-side { text-align: left; }
+  .resume-page-footer { position: static; margin-top: calc(var(--tex-pt) * 18); }
+}

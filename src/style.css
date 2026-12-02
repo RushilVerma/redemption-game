@@ -12,53 +12,18 @@ button, a { font: inherit; }
 button { cursor: pointer; }
 #application-canvas { display: block; width: 100vw; height: 100vh; }
 
+/* The resume page: a white sheet on a grey backdrop. The sheet itself is styled in `resume/resume.css`. */
 #resume-layer {
   position: fixed;
   z-index: 2;
   inset: 0;
   overflow-y: auto;
-  padding: clamp(1rem, 4vw, 3.5rem);
-  background: linear-gradient(135deg, rgb(19 32 43 / 98%), rgb(39 60 68 / 96%));
+  padding: clamp(0rem, 2vw, 1.5rem) clamp(0rem, 2vw, 1.5rem) 0;
+  background: #d9dbe0;
   transition: opacity 600ms ease, visibility 600ms ease;
 }
 #resume-layer.is-hidden { opacity: 0; pointer-events: none; visibility: hidden; }
-.resume-shell { width: min(100%, 52rem); margin: 0 auto; background: #fff; box-shadow: 0 1rem 3rem rgb(0 0 0 / 28%); }
-.resume-content { padding: clamp(1.5rem, 5vw, 3rem); color: #171717; font-family: Arial, Helvetica, sans-serif; font-size: 0.875rem; }
-.resume-name { margin: 0; color: #111; font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: -0.035em; text-align: left; }
-.resume-meta { color: #333; }
-.resume-contacts { justify-content: center; margin: 0 0 1.2rem; font-size: 0.8rem; }
-.resume-content a { color: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 0.15em; }
-.resume-content h2 { margin: 1.5rem 0 0.55rem; border-bottom: 1px solid #111; color: #111; font-size: 0.95rem; letter-spacing: 0; text-transform: none; }
-.resume-content h3 { margin: 0.9rem 0 0.15rem; font-size: 0.9rem; }
-.resume-content p, .resume-content li, .resume-content dd { line-height: 1.45; }
-.resume-content ul { padding-left: 1.2rem; }
-.resume-content li + li { margin-top: 0.35rem; }
-.resume-experience { margin-bottom: 1.25rem; padding-top: 0.1rem; }
-.resume-experience-header,
-.resume-experience-subheader,
-.resume-entry-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-}
-.resume-experience-header h3 { margin: 0; }
-.resume-period,
-.resume-location {
-  flex-shrink: 0;
-  margin: 0;
-  text-align: right;
-  white-space: nowrap;
-}
-.resume-role { margin: 0.15rem 0; font-style: italic; }
-.resume-focus,
-.resume-highlights { text-align: left; }
-.resume-focus { margin: 0.35rem 0; font-weight: 650; }
-.resume-highlights { margin: 0.35rem 0 0; padding-left: 1.25rem; }
-.resume-skills { display: grid; grid-template-columns: minmax(8rem, 10rem) 1fr; gap: 0.4rem 1rem; }
-.resume-skills dt { font-weight: 700; }
-.resume-skills dd { margin: 0; }
-.resume-footer { padding: 0 1rem 1.4rem; color: #6b7280; text-align: center; }
+.resume-footer { padding: 1rem 1rem 1.4rem; color: #4b5563; text-align: center; }
 #explore-office { margin: 0; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
 #startup-error { margin: 0; color: #b91c1c; font-size: 0.9rem; font-weight: 600; line-height: 1.4; }
 /* Round icon-only PDF download button, fixed to the top right while the resume scrolls. */
@@ -85,7 +50,7 @@ button { cursor: pointer; }
 .resume-download svg { width: 1.35rem; height: 1.35rem; }
 @media (prefers-reduced-motion: reduce) { .resume-download { transition: none; } }
 #open-resume { border: 0; border-radius: 0.5rem; background: #0c5875; color: #fff; font-weight: 750; padding: 0.8rem 1rem; }
-#open-resume:focus-visible, .resume-content a:focus-visible { outline: 3px solid #df873a; outline-offset: 3px; }
+#open-resume:focus-visible { outline: 3px solid #df873a; outline-offset: 3px; }
 
 #hud { position: fixed; z-index: 1; top: 1rem; left: 1rem; max-width: min(28rem, calc(100vw - 2rem)); padding: 0.85rem 1rem; border: 1px solid rgb(182 215 224 / 35%); border-radius: 0.65rem; background: rgb(8 18 25 / 82%); color: #eaf5f8; font-size: 0.9rem; }
 #hud h1, #hud p { margin: 0; }
@@ -93,8 +58,3 @@ button { cursor: pointer; }
 #controls { margin-top: 0.6rem !important; color: #b9d7df; line-height: 1.4; }
 #nearby { margin-top: 0.55rem !important; padding-top: 0.5rem; border-top: 1px solid rgb(182 215 224 / 25%); color: #ffd28a; line-height: 1.4; }
 #open-resume { position: fixed; z-index: 1; top: 1rem; right: 1rem; }
-
-@media (max-width: 38rem) {
-  .resume-skills { grid-template-columns: 1fr; gap: 0.15rem; }
-  .resume-skills dd { margin-bottom: 0.5rem; }
-}
