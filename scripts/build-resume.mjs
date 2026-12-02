@@ -3,16 +3,22 @@
  * Uses Tectonic through the `node-tectonic` dev dependency, so no TeX installation is needed. The first run
  * downloads the TeX files the resume uses and caches them.
  *
- *   node scripts/build-resume.mjs              fail if the PDF cannot be built (production builds)
- *   node scripts/build-resume.mjs --optional   only warn (the dev server still starts)
+ * The PDF and its stamp are committed, because the hosting build cannot run Tectonic: the Linux binary in
+ * `node-tectonic` needs glibc 2.39.
+ *
+ *   node scripts/build-resume.mjs                always compile; fail if the PDF cannot be built
+ *   node scripts/build-resume.mjs --if-changed   do nothing while the PDF still matches the `.tex`
+ *   node scripts/build-resume.mjs --optional     only warn on failure (the dev server still starts)
  */
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const TEX_FILE = 'Rushil_Verma_MLGPU.tex';
 export const PDF_FILE = 'Rushil_Verma_MLGPU.pdf';
+export const STAMP_FILE = `${PDF_FILE}.sha256`;
 
 /** Generous, because a first run fetches hundreds of files one request at a time. */
 const TIMEOUT_MS = 30 * 60 * 1000;
@@ -59,6 +65,21 @@ export function useIconPackage(tex) {
   return tex.replace(/^([^%\n]*)\\usepackage\{fontawesome5\}/m, `$1\\usepackage{${ICON_PACKAGE}}`);
 }
 
+/** Identifies what a PDF is compiled from: the copy Tectonic reads and the icon package, ignoring line endings. */
+export function sourceStamp(tex) {
+  const unix = tex.replace(/\r\n/g, '\n');
+  return createHash('sha256').update(useIconPackage(unix)).update(iconPackage(unix)).digest('hex');
+}
+
+/** True while `publicDir` holds a PDF that was compiled from the `.tex` as it is now. */
+export function isPdfCurrent(publicDir) {
+  const path = (name) => join(publicDir, name);
+  if (!existsSync(path(PDF_FILE)) || !existsSync(path(STAMP_FILE))) {
+    return false;
+  }
+  return readFileSync(path(STAMP_FILE), 'utf8').trim() === sourceStamp(readFileSync(path(TEX_FILE), 'utf8'));
+}
+
 /**
  * Builds the PDF in a temporary directory and copies it into `publicDir` only if it is good, so a failed
  * compile never replaces a working PDF and the source is never modified. `compile` is `node-tectonic`'s
@@ -87,19 +108,25 @@ export async function buildResume({ publicDir, compile, onOutput }) {
     }
     const target = join(publicDir, PDF_FILE);
     copyFileSync(result.pdfPath, target);
+    writeFileSync(join(publicDir, STAMP_FILE), `${sourceStamp(source)}\n`);
     return target;
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }
 }
 
-async function main(optional) {
+async function main({ optional, ifChanged }) {
+  const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
+  if (ifChanged && isPdfCurrent(publicDir)) {
+    console.log(`public/${PDF_FILE} already matches ${TEX_FILE}.`);
+    return;
+  }
   console.log(`Building public/${PDF_FILE} from ${TEX_FILE}...`);
   console.log('The first run downloads several hundred TeX files and takes several minutes. Later runs use the cache.');
   try {
     const { default: tectonic } = await import('node-tectonic');
     const target = await buildResume({
-      publicDir: fileURLToPath(new URL('../public/', import.meta.url)),
+      publicDir,
       compile: tectonic.compile,
       onOutput: (chunk) => process.stderr.write(chunk)
     });
@@ -110,11 +137,14 @@ async function main(optional) {
       console.warn(`Warning: the resume PDF was not built: ${message}`);
     } else {
       console.error(`The resume PDF could not be built: ${message}`);
+      if (ifChanged) {
+        console.error(`The committed PDF does not match ${TEX_FILE}. Run "npm run resume:pdf" on your own machine, then commit public/${PDF_FILE} and public/${STAMP_FILE}.`);
+      }
       process.exitCode = 1;
     }
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await main(process.argv.includes('--optional'));
+  await main({ optional: process.argv.includes('--optional'), ifChanged: process.argv.includes('--if-changed') });
 }

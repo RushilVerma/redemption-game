@@ -49,7 +49,9 @@ The round button at the top right downloads the PDF, which is compiled from the 
 npm run resume:pdf
 ```
 
-`npm run dev` and `npm run build` run this step first. It uses [Tectonic](https://tectonic-typesetting.github.io/) from npm, so no TeX installation is needed. The first run downloads several hundred TeX files one at a time and takes several minutes; later runs use the cache. If the PDF cannot be built, the dev server still starts and the button stays hidden, while a production build fails. The bundled Tectonic crashes on the `fontawesome5` icon package, so the build compiles a temporary copy of your file that loads the same icons another way; your file is not changed.
+The PDF is committed to Git together with `Rushil_Verma_MLGPU.pdf.sha256`, which records the source it was built from. After editing the resume, run `npm run resume:pdf` and commit all three files. `npm run dev` and `npm run build` compile only when the PDF no longer matches the `.tex`. The Cloudflare build machine cannot run the compiler, so a push with an outdated PDF fails to deploy instead of publishing the old resume.
+
+The compiler is [Tectonic](https://tectonic-typesetting.github.io/) from npm, so no TeX installation is needed. The first run downloads several hundred TeX files one at a time and takes several minutes; later runs use the cache. If the PDF cannot be built, the dev server still starts, while a production build fails. The bundled Tectonic crashes on the `fontawesome5` icon package, so the build compiles a temporary copy of your file that loads the same icons another way; your file is not changed.
 
 The page reads a subset of LaTeX that covers this template. If you add a command it does not know, `npm test` fails and names the command and line.
 

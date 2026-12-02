@@ -1,5 +1,7 @@
 node_modules/
 dist/
 .vite/
-# Built from public/Rushil_Verma_MLGPU.tex by `npm run resume:pdf` (and before every build).
+# PDFs in public/ stay out of Git, except the built resume: it is committed because the hosting build cannot
+# compile it. Rebuild it with `npm run resume:pdf`.
 public/*.pdf
+!public/Rushil_Verma_MLGPU.pdf

@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { PDF_FILE, TEX_FILE, buildResume, iconPackage, useIconPackage } from '../scripts/build-resume.mjs';
+import { PDF_FILE, TEX_FILE, buildResume, iconPackage, isPdfCurrent, useIconPackage } from '../scripts/build-resume.mjs';
 import { RESUME_PDF_FILE, RESUME_TEX_FILE } from '../src/resume/source.ts';
 
 const SOURCE = [
@@ -60,6 +60,25 @@ test('a good compile is copied next to the source and the work directory is remo
     assert.notEqual(seen[0]!.texFile, join(publicDir, TEX_FILE));
     assert.notEqual(seen[0]!.outputDir, publicDir);
     assert.equal(existsSync(seen[0]!.outputDir), false);
+  });
+});
+
+test('a built PDF counts as current until the .tex changes, whatever its line endings', async () => {
+  await withPublicDir(async (publicDir) => {
+    assert.equal(isPdfCurrent(publicDir), false);
+    await buildResume({ publicDir, compile: fakeCompiler('%PDF-1.5') });
+    assert.equal(isPdfCurrent(publicDir), true);
+    writeFileSync(join(publicDir, TEX_FILE), SOURCE.replaceAll('\r\n', '\n'));
+    assert.equal(isPdfCurrent(publicDir), true);
+    writeFileSync(join(publicDir, TEX_FILE), `${SOURCE}\r\nOne more line`);
+    assert.equal(isPdfCurrent(publicDir), false);
+  });
+});
+
+test('a PDF without a record of its source is not current', async () => {
+  await withPublicDir(async (publicDir) => {
+    writeFileSync(join(publicDir, PDF_FILE), '%PDF-1.5');
+    assert.equal(isPdfCurrent(publicDir), false);
   });
 });
 

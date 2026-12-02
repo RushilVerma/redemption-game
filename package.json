@@ -8,11 +8,11 @@
   },
   "scripts": {
     "resume:pdf": "node scripts/build-resume.mjs",
-    "predev": "node scripts/build-resume.mjs --optional",
+    "predev": "node scripts/build-resume.mjs --if-changed --optional",
     "dev": "vite",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "prebuild": "node scripts/build-resume.mjs",
+    "prebuild": "node scripts/build-resume.mjs --if-changed",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
