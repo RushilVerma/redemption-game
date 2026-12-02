@@ -4,25 +4,35 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#17202a" />
-    <title>Bugs &amp; Brews — Rushil Verma</title>
+    <title>Resume — Rushil Verma</title>
   </head>
   <body>
     <canvas id="application-canvas" aria-label="Bugs & Brews office. Use WASD or arrow keys to move, Shift to sprint, drag to orbit, and use the mouse wheel to zoom."></canvas>
     <section id="resume-layer" aria-label="Rushil Verma resume">
+      <a id="download-resume" class="resume-download" download aria-label="Download resume as PDF" title="Download resume as PDF" hidden>
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 3v12" />
+          <path d="m7 10.5 5 5 5-5" />
+          <path d="M5 20.5h14" />
+        </svg>
+      </a>
       <div class="resume-shell">
         <article id="resume-content" class="resume-content"></article>
         <footer class="resume-footer">
-          <p id="explore-office">Press Space to explore BUGS &amp; BREWS</p>
+          <p id="explore-office">Press Space</p>
+          <p id="startup-error" role="alert" hidden></p>
         </footer>
       </div>
     </section>
     <main id="hud" aria-live="polite" hidden>
-      <h1>Bugs &amp; Brews</h1>
+      <h1>Resume - Rushil Verma</h1>
       <p>Backend: <strong id="backend">Starting…</strong></p>
+      <p>You are: <strong id="avatar">--</strong></p>
       <p>FPS: <strong id="fps">--</strong></p>
       <p>Engine: <strong id="engine-version">--</strong></p>
       <p>Revision: <strong id="engine-revision">--</strong></p>
       <p id="controls">WASD / arrows: move · Shift: sprint · drag: orbit · wheel: zoom</p>
+      <p id="nearby" hidden></p>
     </main>
     <button id="open-resume" type="button" hidden>View resume</button>
     <script type="module" src="/src/main.ts"></script>

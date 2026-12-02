@@ -43,9 +43,9 @@ function wrapAngle(angle: number): number {
   return Math.atan2(Math.sin(angle), Math.cos(angle));
 }
 
-export function createCameraState(playerPosition: Position2): CameraState {
+export function createCameraState(playerPosition: Position2, yaw = 0): CameraState {
   return {
-    yaw: 0,
+    yaw: wrapAngle(yaw),
     pitch: CAMERA_INITIAL_PITCH,
     distance: CAMERA_INITIAL_DISTANCE,
     targetDistance: CAMERA_INITIAL_DISTANCE,

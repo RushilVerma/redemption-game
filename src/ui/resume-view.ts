@@ -56,6 +56,13 @@ export function createResumeView(data: ResumeData): ResumeView {
     throw new Error('The resume interface is missing required elements.');
   }
 
+  // The round PDF button is optional and stays hidden until it has somewhere to point.
+  const download = document.querySelector<HTMLAnchorElement>('#download-resume');
+  if (download) {
+    download.href = data.pdfPath;
+    download.hidden = false;
+  }
+
   appendTextElement(content, 'h1', data.name, 'resume-name');
   const contacts = document.createElement('p');
   contacts.className = 'resume-contacts';

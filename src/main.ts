@@ -1,6 +1,7 @@
 import {
   AppBase,
   AppOptions,
+  BatchManager,
   CameraComponentSystem,
   FILLMODE_FILL_WINDOW,
   LightComponentSystem,
@@ -24,7 +25,9 @@ import {
   getCameraPosition,
   updateCameraFollow
 } from './camera.ts';
+import { resolveAvatar } from './avatars.ts';
 import { InputController } from './input.ts';
+import { INTERACTION_PROMPTS } from './office/interactables.ts';
 import { stepMovement, turnTowardMovement } from './movement.ts';
 import { resumeData } from './portfolio/portfolio-data.ts';
 import { createScene } from './scene.ts';
@@ -40,6 +43,8 @@ const startGame = async (): Promise<void> => {
   const revisionLabel = document.querySelector<HTMLElement>('#engine-revision');
   const hud = document.querySelector<HTMLElement>('#hud');
   const openResumeButton = document.querySelector<HTMLButtonElement>('#open-resume');
+  // Optional: names the nearest tagged prop. The game still runs without it.
+  const nearbyLabel = document.querySelector<HTMLElement>('#nearby');
 
   if (!canvas || !backendLabel || !fpsLabel || !versionLabel || !revisionLabel || !hud || !openResumeButton) {
     throw new Error('The game canvas or status display is missing.');
@@ -58,6 +63,8 @@ const startGame = async (): Promise<void> => {
     CameraComponentSystem,
     LightComponentSystem
   ];
+  // Static office props are merged by the batcher to keep draw calls low.
+  options.batchManager = BatchManager;
 
   const app = new AppBase(canvas);
   app.init(options);
@@ -65,11 +72,17 @@ const startGame = async (): Promise<void> => {
   app.setCanvasResolution(RESOLUTION_AUTO);
   window.addEventListener('resize', () => app.resizeCanvas());
 
-  const scene = createScene(app);
+  // The player is the black office chair unless the URL asks otherwise: `?avatar=mug|notebook|chair|monitor`. Not random.
+  const avatar = resolveAvatar(new URLSearchParams(window.location.search).get('avatar'));
+  const scene = createScene(app, avatar);
+  const avatarLabel = document.querySelector<HTMLElement>('#avatar');
+  if (avatarLabel) {
+    avatarLabel.textContent = avatar.label;
+  }
   const input = new InputController(canvas);
-  const playerPosition = { x: 0, z: 0 };
-  let playerYaw = 0;
-  let cameraState = createCameraState(playerPosition);
+  const playerPosition = { x: scene.spawn.x, z: scene.spawn.z };
+  let playerYaw = scene.spawn.playerYaw;
+  let cameraState = createCameraState(playerPosition, scene.spawn.cameraYaw);
   let gameState = createGameState();
   let resumeView: ResumeView;
   input.setGameplayEnabled(false);
@@ -86,8 +99,8 @@ const startGame = async (): Promise<void> => {
   openResumeButton.addEventListener('click', openResume);
   window.addEventListener('keydown', (event: KeyboardEvent) => {
     const target = event.target;
-    const isInteractiveTarget = target instanceof HTMLAnchorElement
-      || target instanceof HTMLButtonElement
+    // Space does not activate a link (only Enter does), so a focused resume link must not block the shortcut.
+    const isInteractiveTarget = target instanceof HTMLButtonElement
       || target instanceof HTMLInputElement
       || target instanceof HTMLSelectElement
       || target instanceof HTMLTextAreaElement;
@@ -113,6 +126,7 @@ const startGame = async (): Promise<void> => {
   revisionLabel.textContent = revision;
 
   let fpsElapsed = 0;
+  let shownNearbyId = '';
   app.on('update', (deltaTime: number) => {
     const previousMode = gameState.mode;
     gameState = updateGameState(gameState, deltaTime);
@@ -123,6 +137,7 @@ const startGame = async (): Promise<void> => {
     }
 
     if (gameState.mode === 'resume') {
+      scene.office.updateForCamera(scene.resumeCameraPosition.y);
       scene.camera.setLocalPosition(
         scene.resumeCameraPosition.x,
         scene.resumeCameraPosition.y,
@@ -138,13 +153,23 @@ const startGame = async (): Promise<void> => {
       playerPosition,
       input.getMovementInput(),
       cameraState.yaw,
-      deltaTime
+      deltaTime,
+      scene.world
     );
     playerPosition.x = movement.position.x;
     playerPosition.z = movement.position.z;
     playerYaw = turnTowardMovement(playerYaw, movement.direction, deltaTime);
-    scene.player.setLocalPosition(playerPosition.x, 1, playerPosition.z);
+    scene.player.setLocalPosition(playerPosition.x, 0, playerPosition.z);
     scene.player.setLocalEulerAngles(0, playerYaw * 180 / Math.PI, 0);
+
+    // Identify the nearest tagged prop and what it is planned to do. No interaction behaviour exists yet.
+    const nearby = scene.office.interactables.nearest(playerPosition);
+    const nearbyId = nearby?.id ?? '';
+    if (nearbyLabel && nearbyId !== shownNearbyId) {
+      shownNearbyId = nearbyId;
+      nearbyLabel.hidden = !nearby;
+      nearbyLabel.textContent = nearby ? `${nearby.label}: ${INTERACTION_PROMPTS[nearby.kind]} (planned)` : '';
+    }
 
     cameraState = updateCameraFollow(cameraState, playerPosition, deltaTime);
     const cameraPosition = getCameraPosition(cameraState);
@@ -153,6 +178,7 @@ const startGame = async (): Promise<void> => {
     const cameraX = scene.resumeCameraPosition.x + (cameraPosition.x - scene.resumeCameraPosition.x) * easedProgress;
     const cameraY = scene.resumeCameraPosition.y + (cameraPosition.y - scene.resumeCameraPosition.y) * easedProgress;
     const cameraZ = scene.resumeCameraPosition.z + (cameraPosition.z - scene.resumeCameraPosition.z) * easedProgress;
+    scene.office.updateForCamera(cameraY);
     const focusX = scene.resumeFocus.x + (cameraState.focus.x - scene.resumeFocus.x) * easedProgress;
     const focusY = scene.resumeFocus.y + (cameraState.focus.y - scene.resumeFocus.y) * easedProgress;
     const focusZ = scene.resumeFocus.z + (cameraState.focus.z - scene.resumeFocus.z) * easedProgress;
@@ -167,13 +193,65 @@ const startGame = async (): Promise<void> => {
   });
 
   app.start();
+
+  if (import.meta.env.DEV) {
+    // Development-only hook for scripted screenshots and draw-call checks. Vite removes this from production builds.
+    interface DebugView {
+      x: number;
+      z: number;
+      yaw?: number;
+      camYaw?: number;
+      pitch?: number;
+      distance?: number;
+    }
+    (window as unknown as { __bnb: unknown }).__bnb = {
+      mode: (): string => gameState.mode,
+      view: (view: DebugView): void => {
+        playerPosition.x = view.x;
+        playerPosition.z = view.z;
+        playerYaw = view.yaw ?? playerYaw;
+        const fresh = createCameraState(playerPosition, view.camYaw ?? cameraState.yaw);
+        const distance = view.distance ?? cameraState.targetDistance;
+        cameraState = {
+          ...fresh,
+          pitch: view.pitch === undefined ? cameraState.pitch : view.pitch * Math.PI / 180,
+          distance,
+          targetDistance: distance
+        };
+        scene.player.setLocalPosition(playerPosition.x, 0, playerPosition.z);
+        scene.player.setLocalEulerAngles(0, playerYaw * 180 / Math.PI, 0);
+      },
+      info: (): Record<string, number> => ({
+        x: Math.round(playerPosition.x * 100) / 100,
+        z: Math.round(playerPosition.z * 100) / 100,
+        drawCalls: app.stats.drawCalls.total,
+        fps: Math.round(app.stats.frame.fps),
+        parts: scene.office.stats.parts,
+        batchedParts: scene.office.stats.batched,
+        interactables: scene.office.interactables.all().length
+      })
+    };
+  }
 };
 
 void startGame().catch((error: unknown) => {
   console.error('Game startup failed:', error);
+  const detail = error instanceof Error ? error.message : String(error);
+  const message = `Game startup failed: ${detail}`;
+
+  // The HUD stays hidden until gameplay starts, so the start screen is where a user can actually see the failure.
+  const startupError = document.querySelector<HTMLElement>('#startup-error');
+  const explorePrompt = document.querySelector<HTMLElement>('#explore-office');
+  if (startupError) {
+    startupError.textContent = message;
+    startupError.hidden = false;
+  }
+  if (explorePrompt) {
+    explorePrompt.hidden = true;
+  }
+
   if (backendLabel) {
-    const detail = error instanceof Error ? error.message : String(error);
-    backendLabel.textContent = `Game startup failed: ${detail}`;
+    backendLabel.textContent = message;
     backendLabel.setAttribute('role', 'alert');
   }
 });

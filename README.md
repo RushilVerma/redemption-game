@@ -1,6 +1,6 @@
 # Bugs & Brews
 
-A browser portfolio and third-person office-game foundation built with PlayCanvas and Vite. Read Rushil Verma's resume, then press Space to reveal the first desk scene and explore with the existing movement controls.
+A browser portfolio and third-person office-game foundation built with PlayCanvas and Vite. Read Rushil Verma's resume, then press Space to pull back from the reception desk into a furnished startup office: two communal workstation tables, a coffee bar, lounge, meeting and conference rooms, focus pods and a hardware lab. Walk around with the movement controls; walls and furniture block you. Standing near a tagged prop shows what it will do once interactions exist.
 
 [Play online](https://redemption-game.pages.dev/)
 
@@ -26,7 +26,7 @@ Open the local URL printed by Vite. The default renderer tries WebGPU first and 
 http://localhost:5173/?renderer=webgl2
 ```
 
-The HUD shows the active renderer. If renderer initialization fails, an error is shown there and the original error is logged to the browser console.
+The HUD shows the active renderer. If renderer initialization fails, the start screen shows an error message in place of the "Press Space" prompt, and the original error is logged to the browser console.
 
 ## Controls
 
@@ -37,7 +37,9 @@ The HUD shows the active renderer. If renderer initialization fails, an error is
 - **Mouse wheel** over the canvas to zoom
 - **View resume** to return to the portfolio from gameplay
 
-The resume includes direct GitHub, LinkedIn and contact links.
+You play as the black office chair from the workstations by default. To be something else, add `?avatar=mug`, `?avatar=notebook`, `?avatar=chair` or `?avatar=monitor` to the URL. An unknown value gives the chair, and nothing is random, so a reload always gives the same character. The HUD shows which one you are.
+
+The resume includes direct GitHub, LinkedIn and contact links, and a round download button at the top right saves it as a PDF.
 
 ## Checks
 
@@ -49,13 +51,6 @@ npm run build
 
 The production build is written to `dist/`.
 
-## Project documentation
+## Contributing and agents
 
-- [Agent instructions](./AGENTS.md)
-- [Project memory](./MEMORY.md)
-- [Project context](./docs/PROJECT_CONTEXT.md)
-- [Architecture](./docs/ARCHITECTURE.md)
-- [Roadmap](./docs/ROADMAP.md)
-- [Decisions](./docs/DECISIONS.md)
-- [Development guide](./docs/DEVELOPMENT.md)
-- [Known issues and verification queue](./docs/ISSUES.md)
+See [AGENTS.md](./AGENTS.md) for the code map, conventions, verification checklist and Git rules.

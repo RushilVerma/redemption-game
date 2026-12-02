@@ -1,3 +1,6 @@
+import { COLLISION_MAX_STEP, clampToBounds, resolveCollisions } from './collision.ts';
+import type { Aabb } from './collision.ts';
+
 export interface MovementInput {
   forward: boolean;
   backward: boolean;
@@ -62,14 +65,52 @@ export function clampPlayerPosition(
   };
 }
 
+/** Walkable area for the player: an outer rectangle plus boxes the player cannot enter. */
+export interface MovementWorld {
+  bounds: Aabb;
+  colliders: readonly Aabb[];
+}
+
+function stepThroughWorld(
+  position: Position2,
+  direction: Direction2,
+  distance: number,
+  world: MovementWorld
+): Position2 {
+  // Sub-step so a fast sprint frame cannot jump across a thin wall.
+  const steps = Math.max(1, Math.ceil(distance / COLLISION_MAX_STEP));
+  const stepDistance = distance / steps;
+  let current = position;
+
+  for (let step = 0; step < steps; step += 1) {
+    const moved = {
+      x: current.x + direction.x * stepDistance,
+      z: current.z + direction.z * stepDistance
+    };
+    current = resolveCollisions(
+      clampToBounds(moved, world.bounds, PLAYER_RADIUS),
+      PLAYER_RADIUS,
+      world.colliders
+    );
+  }
+
+  return current;
+}
+
 export function stepMovement(
   position: Position2,
   input: MovementInput,
   cameraYaw: number,
-  deltaTime: number
+  deltaTime: number,
+  world?: MovementWorld
 ): MovementStep {
   const direction = calculateMovementDirection(input, cameraYaw);
   const distance = movementSpeed(input) * Math.max(0, deltaTime);
+
+  if (world) {
+    return { position: stepThroughWorld(position, direction, distance, world), direction };
+  }
+
   const nextPosition = {
     x: position.x + direction.x * distance,
     z: position.z + direction.z * distance

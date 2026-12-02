@@ -60,6 +60,30 @@ button { cursor: pointer; }
 .resume-skills dd { margin: 0; }
 .resume-footer { padding: 0 1rem 1.4rem; color: #6b7280; text-align: center; }
 #explore-office { margin: 0; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+#startup-error { margin: 0; color: #b91c1c; font-size: 0.9rem; font-weight: 600; line-height: 1.4; }
+/* Round icon-only PDF download button, fixed to the top right while the resume scrolls. */
+.resume-download {
+  position: fixed;
+  top: 1rem;
+  /* Clear of the resume layer's own scrollbar. */
+  right: 1.6rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 50%;
+  background: #0c5875;
+  color: #fff;
+  box-shadow: 0 0.25rem 0.9rem rgb(0 0 0 / 38%);
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+.resume-download[hidden] { display: none; }
+.resume-download:hover { background: #12708f; transform: translateY(-1px); }
+.resume-download:active { transform: translateY(0); }
+.resume-download:focus-visible { outline: 3px solid #df873a; outline-offset: 3px; }
+.resume-download svg { width: 1.35rem; height: 1.35rem; }
+@media (prefers-reduced-motion: reduce) { .resume-download { transition: none; } }
 #open-resume { border: 0; border-radius: 0.5rem; background: #0c5875; color: #fff; font-weight: 750; padding: 0.8rem 1rem; }
 #open-resume:focus-visible, .resume-content a:focus-visible { outline: 3px solid #df873a; outline-offset: 3px; }
 
@@ -67,6 +91,7 @@ button { cursor: pointer; }
 #hud h1, #hud p { margin: 0; }
 #hud h1 { margin-bottom: 0.5rem; font-size: 1.1rem; }
 #controls { margin-top: 0.6rem !important; color: #b9d7df; line-height: 1.4; }
+#nearby { margin-top: 0.55rem !important; padding-top: 0.5rem; border-top: 1px solid rgb(182 215 224 / 25%); color: #ffd28a; line-height: 1.4; }
 #open-resume { position: fixed; z-index: 1; top: 1rem; right: 1rem; }
 
 @media (max-width: 38rem) {

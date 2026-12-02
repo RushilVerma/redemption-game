@@ -14,6 +14,8 @@ export interface ResumeData {
   phone: string;
   githubUrl: string;
   linkedinUrl: string;
+  /** File name of the downloadable resume in `public/`, relative to the site root. */
+  pdfPath: string;
   summary: string;
   education: { institution: string; degree: string; period: string; detail: string };
   skills: readonly { label: string; values: string }[];
@@ -28,6 +30,7 @@ export const resumeData: ResumeData = {
   phone: '+91 6269015625',
   githubUrl: 'https://github.com/RushilVerma',
   linkedinUrl: 'https://www.linkedin.com/in/rushil-verma-368400174/',
+  pdfPath: 'Rushil_Verma_Resume_25112026.pdf',
   summary: 'Software engineer with 4+ years in C++ and on-device ML. I write and optimize OpenCL GPU kernels for neural-network inference on mobile and embedded GPUs, and root-cause accuracy and performance problems on device.',
   education: {
     institution: 'Maulana Azad National Institute of Technology, Bhopal',
