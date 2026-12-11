@@ -37,9 +37,10 @@ export interface OfficeBuild {
 }
 
 /**
- * Builds the Bugs & Brews office from code: no model files. Static props are merged by the engine's
- * batcher (one draw call per material per spatial chunk); interactive props that must animate or change
- * state stay as separate entities under InteractiveObjects.
+ * Builds the Bugs & Brews office from code (the few model-file props are loaded separately, see
+ * models.ts). Static props are merged by the engine's batcher (one draw call per material per spatial
+ * chunk); interactive props that must animate or change state stay as separate entities under
+ * InteractiveObjects.
  *
  * Hierarchy: Office > Environment, Reception, WorkstationArea, HardwareLab, Pantry, Lounge,
  * MeetingRoom_01, MeetingRoom_02, ConferenceRoom, FocusPods, Restrooms, Decorations, InteractiveObjects,

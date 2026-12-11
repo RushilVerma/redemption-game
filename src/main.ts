@@ -3,6 +3,7 @@ import {
   AppOptions,
   BatchManager,
   CameraComponentSystem,
+  ContainerHandler,
   FILLMODE_FILL_WINDOW,
   LightComponentSystem,
   RESOLUTION_AUTO,
@@ -28,6 +29,7 @@ import {
 import { resolveAvatar } from './avatars.ts';
 import { InputController } from './input.ts';
 import { INTERACTION_PROMPTS } from './office/interactables.ts';
+import { loadOfficeModels } from './office/models.ts';
 import { stepMovement, turnTowardMovement } from './movement.ts';
 import { createScene } from './scene.ts';
 import { createResumeView } from './ui/resume-view.ts';
@@ -64,6 +66,8 @@ const startGame = async (): Promise<void> => {
     CameraComponentSystem,
     LightComponentSystem
   ];
+  // Lets the app load .glb props (see office/models.ts).
+  options.resourceHandlers = [ContainerHandler];
   // Static office props are merged by the batcher to keep draw calls low.
   options.batchManager = BatchManager;
 
@@ -76,6 +80,8 @@ const startGame = async (): Promise<void> => {
   // The player is the black office chair unless the URL asks otherwise: `?avatar=mug|notebook|chair|monitor`. Not random.
   const avatar = resolveAvatar(new URLSearchParams(window.location.search).get('avatar'));
   const scene = createScene(app, avatar);
+  // Model-file props arrive when they arrive; the office and resume do not wait for them.
+  void loadOfficeModels(app, scene.office.root);
   const avatarLabel = document.querySelector<HTMLElement>('#avatar');
   if (avatarLabel) {
     avatarLabel.textContent = avatar.label;
